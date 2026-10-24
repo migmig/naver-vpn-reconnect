@@ -66,6 +66,14 @@ tunnel_gw(){
 command -v jq   >/dev/null 2>&1 || { errm "jq 가 필요합니다: brew install jq"; exit 1; }
 command -v curl >/dev/null 2>&1 || { errm "curl 이 필요합니다"; exit 1; }
 [ -x "$OVPN_BIN" ] || { errm "openvpn 바이너리 없음: $OVPN_BIN (NAVER Cloud SSL VPN 앱 설치 필요)"; exit 1; }
+# 앱 번들 openvpn 은 x86_64 전용 — Apple Silicon 에서는 Rosetta 2 가 있어야 실행된다.
+# 없으면 'Bad CPU type' 로 바로 죽으므로 OTP 를 받기 전에 막는다.
+if [ "$(uname -m)" = arm64 ] && ! file "$OVPN_BIN" | grep -q arm64 \
+   && ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+  errm "Rosetta 2 가 없어 NAVER openvpn(x86_64)을 실행할 수 없습니다."
+  printf '   %s설치: softwareupdate --install-rosetta --agree-to-license%s\n' "$C_DIM" "$C_RESET"
+  exit 1
+fi
 
 # --- 1) 키체인에서 비밀번호 ---
 # security 종료코드: 36 = errSecInteractionNotAllowed (키체인 잠김, SSH 등 GUI 없는 세션)
@@ -141,13 +149,20 @@ printf '%s\n%s\n' "$VPN_USER" "$OTP" > "$AUTH"
 # --- 5) openvpn 실행: root 래퍼(NOPASSWD) 있으면 비번 없이, 없으면 GUI 폴백 ---
 # 연결 전 터널 IP 스냅샷 — 이번 연결로 '새로' 뜬 IP 만 성공으로 인정(기존 다른 VPN 오탐 방지).
 IPS_BEFORE="$(tunnel_ips | sort -u)"
+# 실행 시각 — 이보다 오래된 vpn.log 는 지난 세션 것이므로 성공 판정에 쓰지 않는다.
+START="$(date +%s)"
 line "🔌 VPN 연결 중…"
+up_rc=0
 if [ -x "$WRAPPER" ]; then
-  sudo "$WRAPPER" "$PNAME" "$AUTH" || true
+  sudo "$WRAPPER" "$PNAME" "$AUTH" || up_rc=$?
 else
-  osascript <<APPLESCRIPT || true
+  osascript <<APPLESCRIPT || up_rc=$?
 do shell script "pkill -f 'vpn/openvpn' 2>/dev/null; sleep 1; '$OVPN_BIN' --config '$DATADIR/profiles/$PNAME' --auth-user-pass '$AUTH' --auth-nocache --daemon --log '$LOG'" with administrator privileges
 APPLESCRIPT
+fi
+if [ "$up_rc" -ne 0 ]; then
+  line "❌ openvpn 실행 실패 (종료코드 $up_rc)"
+  fbot; exit 1
 fi
 sleep 2
 
@@ -163,7 +178,8 @@ for _ in $(seq 1 30); do
   # 이번 연결로 새로 뜬 사설 터널 IP
   IP="$(comm -13 <(printf '%s\n' "$IPS_BEFORE") <(tunnel_ips | sort -u) 2>/dev/null | head -1)"
   [ -n "$IP" ] && { ok=1; break; }
-  grep -q "Initialization Sequence Completed" "$LOG" 2>/dev/null && { ok=1; break; }
+  [ "$(stat -f %m "$LOG" 2>/dev/null || echo 0)" -ge "$START" ] \
+    && grep -q "Initialization Sequence Completed" "$LOG" 2>/dev/null && { ok=1; break; }
   # 사용자가 TARGET 을 지정했다면 그 IP 도달도 성공으로 인정
   [ -n "$TARGET" ] && ping -c1 -t2 "$TARGET" >/dev/null 2>&1 && { ok=1; break; }
   sleep 1
