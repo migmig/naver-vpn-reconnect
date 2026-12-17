@@ -90,7 +90,7 @@ fi
 # ===== 요약 =====
 bar; mid
 if [ "$CONNECTED" = 1 ]; then
-  printf '%s│%s  %s🟢 VPN 연결됨%s\n' "$C_DIM" "$C_RESET" "$C_GREEN$C_BOLD" "$C_RESET"
+  printf '%s│%s  %s🟢 VPN 연결됨%s  %s→ naver-vpn down 으로 끊기%s\n' "$C_DIM" "$C_RESET" "$C_GREEN$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
 else
   printf '%s│%s  %s🔴 VPN 연결 안됨%s  %s→ naver-vpn 으로 연결%s\n' "$C_DIM" "$C_RESET" "$C_RED$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
 fi

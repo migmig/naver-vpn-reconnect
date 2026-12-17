@@ -10,6 +10,8 @@
 # 인자:
 #   $1 = 프로필 파일명 (basename, 예: vpn2033.ovpn — 슬래시/공백 불가)
 #   $2 = 인증파일 경로 (/tmp/naver-vpn-auth.* )
+# 또는:
+#   --down = 1) 만 수행하고 끝낸다 (연결 끊기)
 #
 # 프로필 디렉토리는 일반 사용자가 쓰기 가능하므로, .ovpn 내용을 검증해
 # root 코드 실행을 유발하는 지시어(up/plugin/script-security 등)가 든 설정을
@@ -24,6 +26,19 @@ AUTH="${2:-}"
 OVPN="/Applications/NAVER Cloud SSL VPN.app/Contents/vpn/openvpn"
 PROFDIR="@HOME@/Library/Application Support/ncurion-sa-client/vpn/profiles"
 LOG="@HOME@/Library/Application Support/ncurion-sa-client/vpn/vpn.log"
+
+# 연결 끊기: 정상 종료(SIGTERM)로 라우트를 정리할 시간을 주고, 10초 넘게 버티면 강제 종료.
+if [ "$NAME" = "--down" ]; then
+  pkill -f "$OVPN" 2>/dev/null || true
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    pgrep -f "$OVPN" >/dev/null 2>&1 || exit 0
+    [ "$i" -eq 11 ] && { pkill -KILL -f "$OVPN" 2>/dev/null || true; }
+    sleep 1
+  done
+  pgrep -f "$OVPN" >/dev/null 2>&1 || exit 0
+  echo "naver-vpn-up: openvpn did not exit" >&2
+  exit 1
+fi
 
 # 프로필 파일명 검증: 슬래시 없음 + .ovpn 으로 끝남
 case "$NAME" in

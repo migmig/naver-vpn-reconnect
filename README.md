@@ -6,6 +6,7 @@ GUI 앱을 띄우지 않고, 키체인에 저장된 비밀번호로 로그인 �
 ```
 naver-vpn            # 문자 발송 후 OTP를 물어봄
 naver-vpn 123456     # 문자가 이미 와 있으면 OTP를 인자로
+naver-vpn down       # 연결 끊기
 ```
 
 ---
@@ -149,7 +150,7 @@ make install ALIAS=-      # 별칭 없이 (naver-vpn 만)
 | `naver-vpn` | `/usr/local/bin/naver-vpn` | root:wheel 0755 | CLI 클라이언트 |
 | `naver-vpn-keepalive` | `/usr/local/bin/naver-vpn-keepalive` | root:wheel 0755 | 유휴 끊김 방지 데몬 |
 | `<별칭>` | `/usr/local/bin/<별칭>` | → `naver-vpn` 심볼릭 | 설치 시 정한 단축 명령(기본 `vpn`) |
-| `naver-vpn-up` | `/usr/local/sbin/naver-vpn-up` | root:wheel 0755 | openvpn 실행 root 래퍼 |
+| `naver-vpn-up` | `/usr/local/sbin/naver-vpn-up` | root:wheel 0755 | openvpn 실행/종료 root 래퍼 |
 | `naver-vpn` | `/etc/sudoers.d/naver-vpn` | root:wheel 0440 | 래퍼 NOPASSWD 허용 |
 | `config` | `~/.config/naver-vpn/config` | 0600 | 사용자 설정 |
 | (비밀번호) | macOS 키체인 `naver-vpn` | — | VPN 비밀번호 |
@@ -174,6 +175,16 @@ vpn                  # 또는 naver-vpn
 ```bash
 vpn 204767
 ```
+
+연결을 끊을 때 (`stop`, `disconnect` 도 같은 동작):
+
+```bash
+vpn down
+```
+
+openvpn 을 종료하고 keepalive 도 함께 중지한다. OTP·비밀번호는 필요 없다.
+NAVER Cloud SSL VPN 앱(GUI)으로 맺은 연결도 같은 openvpn 을 쓰므로 함께 끊긴다.
+이전 버전에서 올라왔다면 `make install` 을 다시 실행해 클라이언트와 root 래퍼를 갱신해야 한다.
 
 ---
 
@@ -251,7 +262,7 @@ vpn 204767
 │    ✅  keepalive  실행중 pid 12140 · 60s → 10.0.0.1
 │
 ├──────────────────────────────────────────────
-│  🟢 VPN 연결됨
+│  🟢 VPN 연결됨  → naver-vpn down 으로 끊기
 ╰──────────────────────────────────────────────
 ```
 

@@ -187,7 +187,7 @@
 <span class="d">│</span>    <span class="g">✅</span>  <span class="d">keepalive </span> 실행중 <span class="d">60s</span>
 <span class="d">│</span>
 <span class="d">├──────────────────────────────────────────────</span>
-<span class="d">│</span>  <span class="b g">🟢 VPN 연결됨</span>
+<span class="d">│</span>  <span class="b g">🟢 VPN 연결됨</span>  <span class="d">→ naver-vpn down 으로 끊기</span>
 <span class="d">╰──────────────────────────────────────────────</span></pre>
       </div>
     </div>
@@ -260,6 +260,7 @@
       <tr><td>📊 <code>make status</code></td><td>설치/설정/연결 상태</td><td>—</td></tr>
       <tr><td>📄 <code>make doc</code></td><td>이 README.html 열기</td><td>—</td></tr>
       <tr><td>📡 <code>naver-vpn</code> <span class="d">[otp]</span></td><td>재연결 (OTP 인자 생략 시 입력 받음)</td><td>—</td></tr>
+      <tr><td>🔌 <code>naver-vpn down</code></td><td>연결 끊기 + keepalive 중지</td><td>—</td></tr>
       <tr><td>🔁 <code>naver-vpn-keepalive</code></td><td><code>start</code>/<code>stop</code>/<code>status</code></td><td>—</td></tr>
     </table>
   </section>
@@ -272,7 +273,7 @@
       <tr><td><code>naver-vpn</code></td><td><code>/usr/local/bin</code></td><td>root:wheel 0755</td><td>CLI 클라이언트</td></tr>
       <tr><td><code>naver-vpn-keepalive</code></td><td><code>/usr/local/bin</code></td><td>root:wheel 0755</td><td>유휴 끊김 방지</td></tr>
       <tr><td><code>&lt;별칭&gt;</code></td><td><code>/usr/local/bin</code></td><td>심볼릭</td><td>단축 명령(기본 <code>vpn</code>)</td></tr>
-      <tr><td><code>naver-vpn-up</code></td><td><code>/usr/local/sbin</code></td><td>root:wheel 0755</td><td>openvpn 실행 root 래퍼</td></tr>
+      <tr><td><code>naver-vpn-up</code></td><td><code>/usr/local/sbin</code></td><td>root:wheel 0755</td><td>openvpn 실행/종료 root 래퍼</td></tr>
       <tr><td><code>naver-vpn</code></td><td><code>/etc/sudoers.d</code></td><td>root:wheel 0440</td><td>래퍼 NOPASSWD 허용</td></tr>
       <tr><td><code>config</code></td><td><code>~/.config/naver-vpn</code></td><td>0600</td><td>사용자 설정</td></tr>
       <tr><td>비밀번호</td><td>macOS 키체인 <code>naver-vpn</code></td><td>—</td><td>VPN 비밀번호</td></tr>
